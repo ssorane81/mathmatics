@@ -1,0 +1,1447 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소크라테스와 함께하는 도형의 넓이</title>
+<!--
+  ============================================================
+  6학년 수학 '도형의 넓이' 소크라테스 문답 웹앱 (단일 파일 버전)
+  ------------------------------------------------------------
+  - 이 파일 하나(index.html)만 GitHub 저장소에 올리면 됩니다.
+  - 주소 구분:  ...github.io/저장소/            → 첫 화면
+                ...github.io/저장소/#student    → 학생 화면
+                ...github.io/저장소/#teacher    → 교사 화면(비밀번호)
+  - 설정(비밀번호 해시, 최소 글자 수, 구글 시트 주소)은
+    아래 [1. 설정] 부분 APP_CONFIG 를 고치세요.
+  - 질문 내용은 [2. 질문] 부분 STAGES 를 고치세요.
+  - 구글 시트 연동용 Apps Script 코드는 파일 맨 아래에 있습니다.
+  ============================================================
+-->
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-d: #1d4ed8;
+  --primary-l: #eff6ff;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --fg: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --ok: #16a34a;
+  --warn: #d97706;
+  --bad: #dc2626;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 80px; }
+body {
+  margin: 0;
+  font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+  word-break: keep-all;
+}
+a { color: inherit; text-decoration: none; }
+h1 { font-size: 1.6rem; margin: 0 0 8px; }
+h2 { font-size: 1.25rem; margin: 0 0 8px; }
+h3 { font-size: 1.05rem; margin: 20px 0 10px; }
+code { background: #f1f5f9; padding: 1px 6px; border-radius: 4px; }
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+.error { color: var(--bad); min-height: 1.4em; }
+[hidden] { display: none !important; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 20px; background: #fff; border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 700; color: var(--primary); }
+.who { font-size: .9rem; display: flex; align-items: center; gap: 8px; }
+
+.container { max-width: 860px; margin: 0 auto; padding: 24px 16px 40px; }
+.container.wide { max-width: 1180px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.card.narrow { max-width: 440px; margin: 40px auto; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 18px; border: 1px solid var(--border); border-radius: 8px;
+  background: #fff; color: var(--fg); font: inherit; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover { background: var(--primary-d); color: #fff; }
+.btn.primary:disabled { background: #93c5fd; border-color: #93c5fd; cursor: not-allowed; }
+.btn.ghost { background: transparent; }
+.btn.sm { padding: 6px 12px; font-size: .85rem; }
+.btn.block { width: 100%; }
+.btn.danger { color: var(--bad); }
+.btn.danger:hover { border-color: var(--bad); }
+.file-btn { cursor: pointer; }
+
+.form { display: grid; gap: 14px; margin: 18px 0; }
+.form label { display: grid; gap: 6px; font-weight: 600; font-size: .92rem; }
+input, select, textarea {
+  font: inherit; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--fg);
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
+
+/* 첫 화면 */
+.hero { padding: 24px 0 8px; }
+.eyebrow { color: var(--primary); font-weight: 700; margin: 0 0 6px; }
+.hero h1 { font-size: 2rem; }
+.hl { color: var(--primary); }
+.role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 20px 0; }
+.role-card { display: block; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.role-card:hover { border-color: var(--primary); }
+.role-card p { color: var(--muted); min-height: 3.2em; }
+.role-tag { display: inline-block; font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--primary-l); color: var(--primary); margin-bottom: 8px; }
+.role-tag.teacher { background: #fef3c7; color: #92400e; }
+.flow h3 { margin-top: 0; }
+.flow-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; padding: 0; list-style: none; counter-reset: s; }
+.flow-list li { border: 1px solid var(--border); border-radius: 8px; padding: 12px; counter-increment: s; }
+.flow-list li b::before { content: counter(s) ". "; color: var(--primary); }
+.flow-list li span { display: block; color: var(--muted); font-size: .88rem; }
+
+/* 학생 대화 */
+.progress-wrap { position: sticky; top: 53px; z-index: 5; background: var(--bg); padding: 8px 0 12px; }
+.progress-label { display: flex; justify-content: space-between; font-weight: 700; font-size: .92rem; margin-bottom: 6px; }
+.progress { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+.progress div { height: 100%; background: var(--primary); width: 0; transition: width .4s; }
+
+.chat { display: flex; flex-direction: column; gap: 14px; padding-bottom: 16px; }
+.stage-divider { align-self: center; font-size: .82rem; font-weight: 700; color: var(--primary); background: var(--primary-l); border: 1px solid #bfdbfe; padding: 3px 12px; border-radius: 6px; margin-top: 10px; }
+.msg { display: flex; gap: 10px; align-items: flex-start; max-width: 92%; }
+.msg.tutor .avatar { flex: 0 0 36px; height: 36px; border-radius: 50%; background: #1e3a8a; color: #fff; display: grid; place-items: center; font-weight: 700; }
+.msg .bubble { background: #fff; border: 1px solid var(--border); border-radius: 4px 14px 14px 14px; padding: 12px 16px; }
+.msg .bubble p { margin: 4px 0; }
+.msg .bubble .pre { color: var(--muted); font-size: .92rem; }
+.msg.me { align-self: flex-end; }
+.msg.me .bubble { background: var(--primary); color: #fff; border-color: var(--primary); border-radius: 14px 4px 14px 14px; }
+.msg.me .meta { font-size: .75rem; opacity: .8; text-align: right; margin-top: 4px; }
+.qtag { display: inline-block; font-size: .75rem; font-weight: 700; padding: 1px 8px; border-radius: 4px; margin-top: 4px; background: var(--primary-l); color: var(--primary); }
+.qtag.probe { background: #fef3c7; color: #92400e; }
+.qtag.deepen { background: #ede9fe; color: #5b21b6; }
+.figure { margin-top: 10px; background: #fafafa; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+.figure svg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; font-family: inherit; font-size: 14px; }
+.figure.small svg { max-width: 300px; }
+.summary-card { border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 10px; padding: 12px 16px; }
+.summary-card strong { color: var(--ok); }
+.summary-card p { margin: 4px 0 0; }
+
+.answer-box { position: sticky; bottom: 0; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-top: 8px; }
+.current-q { font-size: .88rem; color: var(--muted); margin-bottom: 8px; }
+.current-q span { font-weight: 700; color: var(--primary); }
+.current-q p { margin: 2px 0 0; color: var(--fg); max-height: 4.8em; overflow: auto; }
+.answer-box textarea { width: 100%; resize: vertical; min-height: 96px; }
+.answer-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
+.counter { font-size: .85rem; }
+.counter.ok { color: var(--ok); }
+.counter.warn { color: var(--warn); }
+
+.done-summary { padding-left: 20px; }
+.done-summary li { margin-bottom: 10px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: .9rem; z-index: 50; }
+
+/* 공통 통계 카드 */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
+.stat { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; }
+.stat span { font-size: .82rem; color: var(--muted); }
+.stat b { font-size: 1.5rem; }
+.stat small { font-size: .8rem; color: var(--muted); font-weight: 500; }
+.student .stat { flex-direction: column-reverse; }
+
+/* 교사 */
+.dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-top: 8px; }
+.tab { border: 1px solid transparent; border-bottom: none; background: none; padding: 10px 16px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; border-radius: 8px 8px 0 0; }
+.tab.active { color: var(--primary); background: #fff; border-color: var(--border); margin-bottom: -1px; }
+.tab-panel { background: #fff; border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius); padding: 16px; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.filters input { min-width: 160px; }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.table th, .table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.table th { background: #f9fafb; font-size: .82rem; color: var(--muted); }
+.table .num { text-align: right; }
+.table tbody tr { cursor: pointer; }
+.table tbody tr:hover { background: var(--primary-l); }
+.table .empty { text-align: center; color: var(--muted); padding: 30px; cursor: default; }
+.mini-bar { display: inline-block; width: 70px; height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; vertical-align: middle; margin-right: 6px; }
+.mini-bar span { display: block; height: 100%; background: var(--primary); }
+.badge { display: inline-block; font-size: .75rem; font-weight: 700; padding: 1px 7px; border-radius: 4px; background: #f3f4f6; color: #374151; }
+.badge.green { background: #dcfce7; color: #166534; }
+.badge.amber { background: #fef3c7; color: #92400e; }
+.badge.gray { background: #f3f4f6; color: #6b7280; }
+.badge.blue { background: var(--primary-l); color: var(--primary); }
+.badge.main { background: var(--primary-l); color: var(--primary); }
+.badge.probe { background: #fef3c7; color: #92400e; }
+.badge.deepen { background: #ede9fe; color: #5b21b6; }
+
+.stage-row { display: grid; grid-template-columns: 220px 1fr; gap: 6px 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.stage-name { font-weight: 700; }
+.stage-name small { display: block; font-weight: 400; color: var(--muted); }
+.stage-bar { display: flex; align-items: center; gap: 10px; font-size: .88rem; }
+.bar-wrap { flex: 1; height: 10px; background: #e5e7eb; border-radius: 5px; overflow: hidden; }
+.bar { height: 100%; background: var(--primary); }
+.bar.hot { background: var(--warn); }
+.concepts { grid-column: 2; display: flex; gap: 14px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; font-size: .85rem; color: var(--muted); }
+.concepts b { color: var(--fg); }
+
+.bank-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; }
+.bank-item summary { padding: 10px 14px; font-weight: 700; cursor: pointer; }
+.bank-body { padding: 0 14px 12px; font-size: .92rem; }
+.bank-body ul { padding-left: 18px; }
+
+.modal { position: fixed; inset: 0; background: rgba(17, 24, 39, .45); display: flex; justify-content: center; align-items: flex-start; padding: 40px 16px; overflow-y: auto; z-index: 100; }
+.modal-card { background: #fff; border-radius: var(--radius); max-width: 820px; width: 100%; padding: 20px 24px; }
+.modal-head { display: flex; justify-content: flex-end; gap: 6px; }
+body.modal-open { overflow: hidden; }
+.detail-stage { border-top: 1px solid var(--border); padding-top: 4px; }
+.qa { margin: 10px 0 14px; }
+.qa .q { font-size: .9rem; color: #374151; }
+.qa .a { background: #f9fafb; border-left: 3px solid var(--primary); padding: 8px 12px; margin: 6px 0; border-radius: 0 6px 6px 0; }
+.qa .meta { font-size: .78rem; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .hero h1 { font-size: 1.5rem; }
+  .stage-row { grid-template-columns: 1fr; }
+  .concepts { grid-column: 1; }
+  .msg { max-width: 100%; }
+}
+
+@media print {
+  body.modal-open > *:not(#detail) { display: none !important; }
+  .modal { position: static; background: none; padding: 0; }
+  .modal-head { display: none; }
+  .modal-card { max-width: none; padding: 0; }
+}
+
+</style>
+</head>
+<body>
+
+<template id="page-index" data-body-class="">
+<header class="topbar"><a class="brand" href="#home">도형의 넓이 · 소크라테스 문답</a></header>
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">6학년 수학 · 도형의 넓이</p>
+      <h1>정답보다 <span class="hl">질문</span>으로 생각을 키워요</h1>
+      <p class="muted">소크라테스 선생님이 계속 질문을 해요. 생각을 문장으로 설명하면서 넓이 공식이 어디에서 나왔는지 스스로 찾아가요.</p>
+    </section>
+    <section class="role-grid">
+      <a class="role-card" href="#student">
+        <span class="role-tag">학생</span>
+        <h2>학생으로 시작하기</h2>
+        <p>반·번호·이름을 입력하고 질문에 답해요. 답은 공백 빼고 20자 이상 써야 해요.</p>
+        <span class="btn primary">시작하기</span>
+      </a>
+      <a class="role-card" href="#teacher">
+        <span class="role-tag teacher">교사</span>
+        <h2>교사 화면</h2>
+        <p>비밀번호로 들어가 학생별 대화 기록, 단계별 분석을 보고 CSV로 내보내요.</p>
+        <span class="btn">교사 로그인</span>
+      </a>
+    </section>
+    <section class="card flow">
+      <h3>한 단계는 이렇게 진행돼요</h3>
+      <ol class="flow-list">
+        <li><b>핵심 질문</b><span>도형을 보고 내 생각을 설명해요.</span></li>
+        <li><b>반문</b><span>빠진 생각이 있으면 선생님이 다시 물어봐요.</span></li>
+        <li><b>심화 질문</b><span>한 걸음 더 깊이 생각해요.</span></li>
+        <li><b>정리</b><span>오늘 찾은 원리를 정리해요.</span></li>
+      </ol>
+      <p class="muted small">넓이의 뜻 → 직사각형 → 평행사변형 → 삼각형 → 사다리꼴 → 원의 넓이 어림 → 원 잘라 붙이기 → 원의 넓이 공식 → 돌아보기 (모두 9단계)</p>
+    </section>
+  </main>
+</template>
+
+<template id="page-student" data-body-class="student">
+<header class="topbar">
+    <a class="brand" href="#home">도형의 넓이 · 소크라테스 문답</a>
+    <div id="who" class="who"></div>
+  </header>
+
+  <main class="container">
+    <section id="loginView" class="card narrow">
+      <h1>학생 입장</h1>
+      <p class="muted">반, 번호, 이름을 입력하세요. 같은 기기에서 같은 정보로 다시 들어오면 하던 곳부터 이어서 할 수 있어요.</p>
+      <form id="loginForm" class="form">
+        <label>반 <input id="cls" required maxlength="10" placeholder="예: 1" autocomplete="off"></label>
+        <label>번호 <input id="num" type="number" min="1" max="99" required placeholder="예: 12"></label>
+        <label>이름 <input id="name" required maxlength="20" placeholder="예: 김하늘" autocomplete="off"></label>
+        <button class="btn primary block" type="submit">대화 시작하기</button>
+      </form>
+      <p class="muted small">답변은 공백을 빼고 <b id="minChars">20</b>자 이상 써야 보낼 수 있어요.</p>
+    </section>
+
+    <section id="chatView" hidden>
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="stageLabel"></span><span id="stageCount"></span></div>
+        <div class="progress"><div id="progressBar"></div></div>
+      </div>
+      <div id="chat" class="chat" aria-live="polite"></div>
+      <form id="answerForm" class="answer-box">
+        <div class="current-q"><span>지금 질문</span><p id="currentQ"></p></div>
+        <textarea id="answer" rows="4"></textarea>
+        <div class="answer-foot">
+          <span id="counter" class="counter"></span>
+          <button id="sendBtn" class="btn primary" type="submit" disabled>답하기</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="doneView" class="card" hidden>
+      <h1>대화를 모두 마쳤어요!</h1>
+      <p class="muted">끝까지 스스로 생각하며 설명해 줘서 고마워요. 오늘 찾은 원리를 다시 살펴보세요.</p>
+      <div id="doneStats" class="stats"></div>
+      <h3>오늘 찾은 넓이의 원리</h3>
+      <ol id="doneSummary" class="done-summary"></ol>
+      <div class="actions">
+        <button id="downloadBtn" class="btn" type="button">내 기록 파일 받기</button>
+        <button id="restartBtn" class="btn primary" type="button">처음 화면으로</button>
+      </div>
+      <p class="muted small">선생님이 파일 제출을 요청하면 '내 기록 파일 받기'로 받은 파일을 제출하세요.</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+</template>
+
+<template id="page-teacher" data-body-class="teacher">
+<header class="topbar">
+    <a class="brand" href="#home">도형의 넓이 · 교사 화면</a>
+    <button id="logoutBtn" class="btn ghost sm" type="button" hidden>로그아웃</button>
+  </header>
+
+  <main class="container wide">
+    <section id="loginView" class="card narrow">
+      <h1>교사 로그인</h1>
+      <p class="muted">교사용 비밀번호를 입력하세요.</p>
+      <form id="loginForm" class="form">
+        <label>비밀번호 <input id="pw" type="password" required autocomplete="current-password"></label>
+        <button class="btn primary block" type="submit">들어가기</button>
+      </form>
+      <p id="loginMsg" class="error"></p>
+    </section>
+
+    <section id="dashView" hidden>
+      <div class="dash-head">
+        <div>
+          <h1>학생 문답 현황</h1>
+          <p class="muted small"><span id="remoteState"></span> · <span id="sourceNote"></span></p>
+        </div>
+        <div class="toolbar">
+          <label id="autoWrap" class="check" hidden><input type="checkbox" id="autoRefresh"> 30초 자동 새로고침</label>
+          <button id="refreshBtn" class="btn sm" type="button">새로고침</button>
+          <label class="btn sm file-btn">학생 파일 가져오기<input id="importInput" type="file" accept=".json,application/json" multiple hidden></label>
+          <button id="csvBtn" class="btn sm" type="button">CSV 내보내기</button>
+          <button id="backupBtn" class="btn sm" type="button">전체 백업(JSON)</button>
+          <button id="clearBtn" class="btn sm danger" type="button">이 기기 기록 삭제</button>
+        </div>
+      </div>
+
+      <div id="stats" class="stats"></div>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="tabStudents" type="button">학생별 현황</button>
+        <button class="tab" data-tab="tabStages" type="button">단계별 분석</button>
+        <button class="tab" data-tab="tabBank" type="button">질문 구성</button>
+      </nav>
+
+      <section id="tabStudents" class="tab-panel">
+        <div class="filters">
+          <select id="clsFilter"><option value="">전체 반</option></select>
+          <select id="statusFilter">
+            <option value="">전체 상태</option>
+            <option value="done">완료</option>
+            <option value="doing">진행 중</option>
+          </select>
+          <input id="search" placeholder="이름 검색">
+          <label class="check"><input type="checkbox" id="showArchived"> 이전 시도 포함</label>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>반</th><th class="num">번호</th><th>이름</th><th>진행</th><th>상태</th>
+                <th class="num">답변 수</th><th class="num">총 글자</th><th class="num">평균 글자</th><th class="num">반문</th><th>최근 활동</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <p class="muted small">행을 누르면 학생의 전체 대화 기록을 볼 수 있습니다.</p>
+      </section>
+
+      <section id="tabStages" class="tab-panel" hidden>
+        <p class="muted small">'반문 필요'는 핵심 질문에 대한 첫 답에서 핵심 개념이 드러나지 않아 되묻기 질문을 받은 학생의 비율입니다. 비율이 높은 단계는 수업에서 다시 다뤄 보세요. 개념별 %는 그 단계에서 해당 개념이 답변에 드러난 학생의 비율입니다.</p>
+        <div id="stageStats"></div>
+      </section>
+
+      <section id="tabBank" class="tab-panel" hidden>
+        <p class="muted small">질문 내용은 <code>js/questions.js</code> 파일에서 고칠 수 있습니다.</p>
+        <div id="bank"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="detail" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <button id="printDetail" class="btn sm" type="button">인쇄</button>
+        <button id="closeDetail" class="btn sm" type="button">닫기</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+</template>
+
+<!-- ===================== [1. 설정] ===================== -->
+<script>
+/* =========================================================
+ * 앱 설정 파일 — 이 파일만 고쳐도 대부분의 설정을 바꿀 수 있습니다.
+ * ========================================================= */
+window.APP_CONFIG = {
+  APP_TITLE: "소크라테스와 함께하는 도형의 넓이",
+
+  // 교사 비밀번호의 SHA-256 해시값 (기본 비밀번호: math6area)
+  // 바꾸는 방법은 README.md의 '교사 비밀번호 바꾸기'를 참고하세요.
+  TEACHER_PASSWORD_HASH: "d8f0ab86f46f4b64985fc890ba1be01e904e6ad67900f624b16878f2befa64f3",
+
+  // 한 번 답할 때 써야 하는 최소 글자 수 (공백 제외)
+  MIN_CHARS: 20,
+
+  // 한 단계에서 반문(되묻기 질문)을 최대 몇 번까지 할지
+  MAX_PROBES: 2,
+
+  // 학생 답변 칸에 붙여넣기를 막을지 여부
+  BLOCK_PASTE: true,
+
+  // (선택) Google Apps Script 웹앱 URL
+  // 비워 두면 각 기기의 브라우저(localStorage)에만 저장됩니다.
+  // 여러 학생 기기의 답변을 교사 화면 한 곳에서 보려면 README의 '구글 시트 연동'을 따라 URL을 넣으세요.
+  GAS_URL: ""
+};
+
+</script>
+
+<!-- ===================== [2. 질문] ===================== -->
+<script>
+/* =========================================================
+ * 소크라테스 문답 질문 은행 — 6학년 수학 '도형의 넓이'
+ * 각 단계(stage)의 진행:
+ *   핵심 질문(main) → [핵심 개념이 빠지면] 반문(probe) → 심화 질문(deepen) → 정리(summary)
+ * concepts.words 중 하나라도 답변에 들어 있으면 그 개념이 '드러났다'고 봅니다.
+ * (띄어쓰기는 무시하고 비교합니다.)
+ * ========================================================= */
+(function () {
+  "use strict";
+
+  function grid(cols, rows, size) {
+    size = size || 34;
+    var ox = 30, oy = 20, cells = "";
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        cells += '<rect x="' + (ox + c * size) + '" y="' + (oy + r * size) + '" width="' + size + '" height="' + size + '" fill="#dbeafe" stroke="#2563eb"/>';
+      }
+    }
+    var w = cols * size, h = rows * size;
+    return '<svg viewBox="0 0 ' + (w + 110) + ' ' + (h + 60) + '" role="img" aria-label="가로 ' + cols + 'cm, 세로 ' + rows + 'cm 직사각형">' + cells +
+      '<text x="' + (ox + w / 2) + '" y="' + (oy + h + 26) + '" text-anchor="middle">가로 ' + cols + 'cm</text>' +
+      '<text x="' + (ox + w + 10) + '" y="' + (oy + h / 2 + 5) + '">세로 ' + rows + 'cm</text></svg>';
+  }
+
+  function pizza() {
+    var s = "", cx = 80, cy = 80, r = 60, i;
+    for (i = 0; i < 8; i++) {
+      var a1 = i * Math.PI / 4, a2 = (i + 1) * Math.PI / 4;
+      var x1 = (cx + r * Math.cos(a1)).toFixed(1), y1 = (cy + r * Math.sin(a1)).toFixed(1);
+      var x2 = (cx + r * Math.cos(a2)).toFixed(1), y2 = (cy + r * Math.sin(a2)).toFixed(1);
+      s += '<path d="M' + cx + ',' + cy + ' L' + x1 + ',' + y1 + ' A' + r + ',' + r + ' 0 0 1 ' + x2 + ',' + y2 + ' Z" fill="' + (i % 2 ? '#bfdbfe' : '#fde68a') + '" stroke="#1e3a8a"/>';
+    }
+    var ox = 190, top = 50, bot = 110, hw = 23;
+    for (i = 0; i < 8; i++) {
+      var x = ox + i * hw;
+      if (i % 2 === 0) {
+        s += '<path d="M' + (x + hw) + ',' + top + ' L' + x + ',' + bot + ' A' + r + ',' + r + ' 0 0 0 ' + (x + 2 * hw) + ',' + bot + ' Z" fill="#fde68a" stroke="#1e3a8a"/>';
+      } else {
+        s += '<path d="M' + (x + hw) + ',' + bot + ' L' + x + ',' + top + ' A' + r + ',' + r + ' 0 0 1 ' + (x + 2 * hw) + ',' + top + ' Z" fill="#bfdbfe" stroke="#1e3a8a"/>';
+      }
+    }
+    s += '<text x="160" y="85" text-anchor="middle" font-size="22">→</text>';
+    s += '<text x="294" y="140" text-anchor="middle" font-size="13">조각을 더 잘게 자르면?</text>';
+    return '<svg viewBox="0 0 420 155" role="img" aria-label="8조각으로 자른 원을 번갈아 붙인 그림">' + s + '</svg>';
+  }
+
+  var FIG = {
+    unit: '<svg viewBox="0 0 330 150" role="img" aria-label="단위넓이 1제곱센티미터">' +
+      '<rect x="20" y="50" width="40" height="40" fill="#fde68a" stroke="#d97706" stroke-width="2"/>' +
+      '<text x="40" y="112" text-anchor="middle" font-size="13">1cm²</text>' +
+      '<rect x="110" y="20" width="200" height="110" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>' +
+      '<text x="210" y="80" text-anchor="middle" font-size="14">공책 표지? 교실 바닥?</text></svg>',
+    rect: grid(4, 3),
+    para: '<svg viewBox="0 0 300 175" role="img" aria-label="평행사변형과 높이">' +
+      '<polygon points="40,140 200,140 260,40 100,40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>' +
+      '<polygon points="40,140 100,140 100,40" fill="#fde68a" stroke="#d97706" stroke-dasharray="4 3"/>' +
+      '<line x1="100" y1="40" x2="100" y2="140" stroke="#dc2626" stroke-dasharray="5 4" stroke-width="2"/>' +
+      '<text x="120" y="162">밑변</text><text x="106" y="96" fill="#dc2626">높이</text>' +
+      '<text x="30" y="28" fill="#b45309" font-size="12">노란 부분을 잘라 옮기면?</text></svg>',
+    tri: '<svg viewBox="0 0 330 175" role="img" aria-label="삼각형과 똑같은 삼각형 하나 더">' +
+      '<polygon points="40,140 200,140 120,40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>' +
+      '<polygon points="200,140 120,40 280,40" fill="none" stroke="#6b7280" stroke-dasharray="6 4" stroke-width="2"/>' +
+      '<line x1="120" y1="40" x2="120" y2="140" stroke="#dc2626" stroke-dasharray="5 4"/>' +
+      '<text x="105" y="162">밑변</text><text x="126" y="100" fill="#dc2626">높이</text>' +
+      '<text x="200" y="28" fill="#6b7280" font-size="12">똑같은 삼각형 하나 더?</text></svg>',
+    trap: '<svg viewBox="0 0 300 175" role="img" aria-label="사다리꼴">' +
+      '<polygon points="30,140 250,140 190,40 90,40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>' +
+      '<line x1="90" y1="40" x2="90" y2="140" stroke="#dc2626" stroke-dasharray="5 4" stroke-width="2"/>' +
+      '<text x="140" y="30" text-anchor="middle">윗변</text><text x="140" y="162" text-anchor="middle">아랫변</text>' +
+      '<text x="96" y="96" fill="#dc2626">높이</text></svg>',
+    circle: '<svg viewBox="0 0 240 240" role="img" aria-label="원과 바깥 정사각형, 안쪽 마름모">' +
+      '<rect x="30" y="30" width="180" height="180" fill="#f1f5f9" stroke="#6b7280" stroke-width="2"/>' +
+      '<circle cx="120" cy="120" r="90" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>' +
+      '<polygon points="120,30 210,120 120,210 30,120" fill="#fde68a" fill-opacity=".7" stroke="#d97706" stroke-width="2"/>' +
+      '<line x1="120" y1="120" x2="210" y2="120" stroke="#dc2626" stroke-width="2"/>' +
+      '<text x="150" y="113" fill="#dc2626">10cm</text></svg>',
+    pizza: pizza(),
+    formula: '<svg viewBox="0 0 380 160" role="img" aria-label="원을 잘라 만든 직사각형">' +
+      '<rect x="30" y="20" width="260" height="90" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>' +
+      '<text x="160" y="135" text-anchor="middle">가로 = 원주 × ½</text>' +
+      '<text x="300" y="70">세로 = 반지름</text></svg>',
+    window: '<svg viewBox="0 0 260 210" role="img" aria-label="직사각형 위에 반원이 붙은 창문 모양">' +
+      '<path d="M50,90 A80,80 0 0 1 210,90 Z" fill="#fde68a" stroke="#1e3a8a" stroke-width="2"/>' +
+      '<rect x="50" y="90" width="160" height="100" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>' +
+      '<text x="130" y="150" text-anchor="middle" font-size="13">처음 보는 모양의 넓이는?</text></svg>'
+  };
+
+  window.STAGES = [
+    {
+      id: "meaning", title: "넓이의 뜻", figure: FIG.unit,
+      main: "교실 바닥과 공책 표지 중 어느 쪽이 얼마나 더 넓은지 '정확한 수'로 비교하려면 어떻게 해야 할까? 네 생각을 설명해 보자.",
+      concepts: [
+        { label: "단위넓이", words: ["단위", "1cm", "1㎠", "제곱", "칸", "모눈", "타일", "정사각형"],
+          probe: "눈으로 보는 것 말고, 두 곳을 똑같은 크기의 '작은 조각'으로 덮는다고 상상해 볼까? 어떤 조각을 쓰면 좋을까?" },
+        { label: "세어서 수로 나타내기", words: ["세", "개수", "몇개", "덮", "깔", "채우", "들어가"],
+          probe: "그 조각으로 무엇을 하면 '얼마나 넓은지'를 수로 말할 수 있을까?" }
+      ],
+      deepen: "그렇다면 넓이를 잴 때 왜 동그라미 조각이 아니라 1cm² 같은 '정사각형' 조각을 쓸까? 동그라미 조각으로 덮으면 어떤 문제가 생길까?",
+      summary: "넓이는 단위넓이(1cm²)가 몇 개 들어가는지로 나타냅니다. 정사각형은 빈틈없이 덮을 수 있어서 단위로 씁니다."
+    },
+    {
+      id: "rectangle", title: "직사각형의 넓이", figure: FIG.rect,
+      main: "가로 4cm, 세로 3cm인 직사각형이 있어. 1cm² 조각이 몇 개 들어가는지 하나하나 세지 않고 알아내는 방법을 설명해 볼래?",
+      concepts: [
+        { label: "줄과 개수", words: ["줄", "행", "열", "묶음", "씩", "칸"],
+          probe: "한 줄에 조각이 몇 개 있고, 그런 줄이 몇 개 있는지 살펴보면 어떤 생각이 드니?" },
+        { label: "곱셈", words: ["곱", "×", "x", "*", "배", "12"],
+          probe: "같은 개수가 여러 줄 반복될 때, 덧셈보다 빠른 계산 방법은 무엇일까?" }
+      ],
+      deepen: "가로가 4.5cm처럼 딱 떨어지지 않으면 어떨까? 조각이 반만 들어가는 자리가 있어도 '가로×세로'가 맞을지 네 생각과 이유를 말해 보자.",
+      summary: "직사각형의 넓이 = 가로 × 세로. '한 줄에 들어가는 단위넓이 개수 × 줄의 수'와 같습니다."
+    },
+    {
+      id: "parallelogram", title: "평행사변형의 넓이", figure: FIG.para,
+      main: "평행사변형은 비스듬해서 조각을 세기 어려워. 이 도형을 우리가 이미 넓이를 아는 도형으로 바꿀 수 있을까? 어떻게 하면 될지 설명해 보자.",
+      concepts: [
+        { label: "자르고 옮기기", words: ["자르", "잘라", "잘린", "옮기", "옮겨", "붙이", "붙여", "이동", "떼"],
+          probe: "그림에서 노란 삼각형 부분을 가위로 잘라 반대쪽으로 옮긴다면 어떤 일이 생길까?" },
+        { label: "직사각형으로 바꾸기", words: ["직사각형", "네모"],
+          probe: "잘라서 옮긴 결과는 어떤 도형이 되니? 그 도형의 넓이는 어떻게 구했었지?" }
+      ],
+      deepen: "직사각형으로 바꾸었을 때 가로와 세로는 평행사변형의 어느 부분과 같아지니? 왜 비스듬한 '옆변'이 아니라 '높이'를 곱해야 할까?",
+      summary: "평행사변형의 넓이 = 밑변 × 높이. 잘라서 옮겨 붙여도 넓이는 변하지 않습니다."
+    },
+    {
+      id: "triangle", title: "삼각형의 넓이", figure: FIG.tri,
+      main: "삼각형의 넓이를 구하려고 해. 똑같은 삼각형을 하나 더 가져온다면 어떤 생각을 해 볼 수 있을까?",
+      concepts: [
+        { label: "똑같은 도형 2개 붙이기", words: ["두개", "2개", "똑같은", "하나더", "붙이", "붙여", "합치", "돌려", "뒤집", "평행사변형"],
+          probe: "똑같은 삼각형 두 개를 하나는 거꾸로 돌려서 붙이면 어떤 도형이 만들어질까?" },
+        { label: "절반", words: ["반", "절반", "나누기2", "÷2", "/2", "2로나"],
+          probe: "그렇게 만든 도형과 처음 삼각형 하나의 넓이는 어떤 관계일까?" }
+      ],
+      deepen: "둔각삼각형처럼 높이가 삼각형 바깥에 그려지는 경우에도 '밑변×높이÷2'가 맞을까? 그렇게 생각한 이유는 무엇이니?",
+      summary: "삼각형의 넓이 = 밑변 × 높이 ÷ 2. 똑같은 삼각형 두 개를 붙이면 평행사변형이 됩니다."
+    },
+    {
+      id: "trapezoid", title: "사다리꼴의 넓이", figure: FIG.trap,
+      main: "윗변과 아랫변의 길이가 다른 사다리꼴이야. 삼각형에서 썼던 아이디어를 다시 쓸 수 있을까? 넓이를 어떻게 구할지 설명해 보자.",
+      concepts: [
+        { label: "2개로 평행사변형 만들기", words: ["두개", "2개", "똑같은", "뒤집", "돌려", "평행사변형", "붙이", "붙여"],
+          probe: "똑같은 사다리꼴 두 개를 하나는 뒤집어서 옆에 붙이면 어떤 도형이 될까?" },
+        { label: "윗변+아랫변", words: ["윗변", "아랫변", "더하", "더한", "합", "+"],
+          probe: "그렇게 만든 도형의 밑변은 사다리꼴의 어느 부분과 어느 부분을 합친 길이일까?" }
+      ],
+      deepen: "다른 방법도 있을까? 사다리꼴에 대각선을 하나 그으면 어떤 도형들이 보이니? 그 방법으로도 같은 공식이 나오는지 설명해 보자.",
+      summary: "사다리꼴의 넓이 = (윗변 + 아랫변) × 높이 ÷ 2."
+    },
+    {
+      id: "circle-estimate", title: "원의 넓이 어림하기", figure: FIG.circle,
+      main: "반지름이 10cm인 원이 있어. 원은 곧은 변이 없어서 지금까지의 공식을 바로 쓰기 어려워. 어떤 도형과 비교하면 원의 넓이를 어림할 수 있을까?",
+      concepts: [
+        { label: "바깥 정사각형과 비교", words: ["바깥", "밖", "감싸", "큰정사각형", "400", "20cm", "지름"],
+          probe: "원을 꼭 감싸는 정사각형을 그리면 한 변은 몇 cm일까? 그 정사각형과 원 중 어느 쪽이 더 넓을까?" },
+        { label: "안쪽 도형과 비교", words: ["안쪽", "안에", "작은", "200", "마름모", "대각선"],
+          probe: "원 안에 꼭 맞게 들어가는 마름모(노란색)는 원보다 넓을까, 좁을까? 그 넓이는 얼마일까?" }
+      ],
+      deepen: "원의 넓이가 200cm²보다 크고 400cm²보다 작다는 것을 알았어. 더 정확하게 알아내려면 어떻게 하면 좋을까? 모눈종이를 쓴다면 어떻게 셀까?",
+      summary: "반지름 10cm인 원의 넓이는 안쪽 마름모(200cm²)보다 크고 바깥 정사각형(400cm²)보다 작습니다."
+    },
+    {
+      id: "circle-cut", title: "원을 잘라 붙이기", figure: FIG.pizza,
+      main: "원을 피자처럼 잘게 잘라서 위아래로 번갈아 붙이면 어떤 모양에 가까워질까? 그렇게 생각한 이유도 함께 말해 보자.",
+      concepts: [
+        { label: "직사각형에 가까워짐", words: ["직사각형", "네모", "평행사변형"],
+          probe: "조각을 더 많이, 더 잘게 자를수록 울퉁불퉁한 윗부분과 아랫부분은 어떻게 변할까?" },
+        { label: "잘게 자를수록", words: ["잘게", "많이", "작게", "곧", "평평", "직선", "반듯", "많을수록"],
+          probe: "8조각으로 잘랐을 때와 64조각으로 잘랐을 때를 비교하면 무엇이 달라질까?" }
+      ],
+      deepen: "그렇게 만든 직사각형의 가로와 세로는 원의 어느 부분과 같아질까? 특히 가로는 원주의 얼마만큼일지 이유와 함께 설명해 보자.",
+      summary: "원을 잘게 잘라 붙이면 직사각형에 가까워집니다. 가로는 원주의 ½, 세로는 반지름입니다."
+    },
+    {
+      id: "circle-formula", title: "원의 넓이 공식", figure: FIG.formula,
+      main: "직사각형의 가로가 '원주 × ½', 세로가 '반지름'이라면, 원의 넓이를 반지름과 원주율로 어떻게 나타낼 수 있을까? 과정을 차례대로 설명해 보자.",
+      concepts: [
+        { label: "원주 = 지름 × 원주율", words: ["지름", "원주율", "3.14", "파이", "π"],
+          probe: "원주는 지름과 원주율로 어떻게 나타냈었지? 그렇다면 원주의 절반은 무엇과 같을까?" },
+        { label: "반지름 × 반지름", words: ["반지름×반지름", "반지름x반지름", "반지름*반지름", "반지름곱하기반지름", "반지름의제곱", "반지름을두번", "반지름두번"],
+          probe: "원주의 절반은 '반지름 × 원주율'이야. 여기에 세로인 반지름을 곱하면 반지름이 몇 번 곱해질까?" }
+      ],
+      deepen: "반지름이 2배가 되면 원의 넓이는 몇 배가 될까? '2배'라고 생각하는 친구에게 어떻게 설명해 줄 수 있을까?",
+      summary: "원의 넓이 = 반지름 × 반지름 × 원주율. 반지름이 2배가 되면 넓이는 4배가 됩니다."
+    },
+    {
+      id: "reflection", title: "생각의 방법 돌아보기", figure: FIG.window,
+      main: "오늘 직사각형, 평행사변형, 삼각형, 사다리꼴, 원의 넓이를 차례로 구했어. 모든 과정에 공통으로 쓰인 '생각의 방법'은 무엇이었을까?",
+      concepts: [
+        { label: "아는 도형으로 바꾸기", words: ["바꾸", "바꿔", "바꾼", "변형", "아는도형", "알고있는", "이미", "직사각형"],
+          probe: "새로운 도형을 만날 때마다 우리는 그 도형을 어떤 도형으로 만들려고 했니?" },
+        { label: "넓이는 그대로", words: ["같", "변하지", "그대로", "똑같", "보존"],
+          probe: "자르고 옮기고 붙여도 변하지 않은 것은 무엇이었을까?" }
+      ],
+      deepen: "이 생각의 방법으로 그림처럼 처음 보는 모양(직사각형 위에 반원이 붙은 창문)의 넓이를 구한다면 어떻게 시작할지 계획을 말해 보자.",
+      summary: "모르는 도형을 넓이가 같은 '아는 도형'으로 바꾸거나 나누는 것, 이것이 넓이를 구하는 핵심 생각입니다."
+    }
+  ];
+})();
+
+</script>
+
+<!-- ===================== [3. 저장소] ===================== -->
+<script>
+/* 저장소: 브라우저 localStorage + (선택) Google Apps Script */
+(function () {
+  "use strict";
+  var KEY = "socratic_area_records_v1";
+
+  function readAll() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function writeAll(obj) { localStorage.setItem(KEY, JSON.stringify(obj)); }
+
+  var Store = {
+    idOf: function (s) { return s.cls + "반-" + s.num + "번-" + s.name; },
+    get: function (id) { return readAll()[id] || null; },
+    list: function () {
+      var o = readAll();
+      return Object.keys(o).map(function (k) { return o[k]; });
+    },
+    save: function (rec) {
+      rec.updatedAt = new Date().toISOString();
+      var o = readAll();
+      o[rec.id] = rec;
+      writeAll(o);
+      return Store.pushRemote(rec);
+    },
+    merge: function (records) {
+      var o = readAll(), n = 0;
+      records.forEach(function (r) {
+        if (!r || !r.id || !r.student) return;
+        var cur = o[r.id];
+        if (!cur || (r.updatedAt || "") > (cur.updatedAt || "")) { o[r.id] = r; n++; }
+      });
+      writeAll(o);
+      return n;
+    },
+    clear: function () { localStorage.removeItem(KEY); },
+    remoteEnabled: function () { return !!(window.APP_CONFIG.GAS_URL || "").trim(); },
+    pushRemote: function (rec) {
+      if (!Store.remoteEnabled()) return Promise.resolve({ ok: false, skipped: true });
+      return fetch(window.APP_CONFIG.GAS_URL.trim(), {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "save", record: rec })
+      }).then(function () {
+        return { ok: true };
+      }).catch(function (err) {
+        return { ok: false, error: String(err) };
+      });
+    },
+    fetchRemote: function (key) {
+      var url = window.APP_CONFIG.GAS_URL.trim();
+      var full = url + (url.indexOf("?") >= 0 ? "&" : "?") + "action=list&key=" + encodeURIComponent(key);
+      return fetch(full).then(function (res) {
+        return res.json();
+      }).then(function (j) {
+        if (!j.ok) throw new Error(j.error || "불러오기 실패");
+        return j.records || [];
+      });
+    }
+  };
+  window.Store = Store;
+})();
+
+</script>
+
+<!-- ===================== [4. 화면 전환 + 학생/교사 로직] ===================== -->
+<script>
+(function () {
+  "use strict";
+  var PAGES = {
+    student: function () {
+/* 학생 화면 */
+(function () {
+  "use strict";
+  var C = window.APP_CONFIG;
+  var STAGES = window.STAGES;
+  var $ = function (s) { return document.querySelector(s); };
+  var rec = null;
+
+  var PROBE_OPENERS = [
+    "그렇구나. 그런데 이렇게 생각해 보면 어떨까?",
+    "좋은 출발이야. 한 가지만 더 물어볼게.",
+    "흥미로운 생각이네. 그렇다면 이건 어떨까?"
+  ];
+  var DEEPEN_OPENERS = [
+    "아주 좋아! 한 걸음 더 들어가 볼까?",
+    "핵심을 잘 짚었어. 그럼 이 질문은 어떨까?",
+    "멋진 설명이야. 조금 더 깊이 생각해 보자."
+  ];
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function now() { return new Date().toISOString(); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function countChars(t) { return t.replace(/\s/g, "").length; }
+  function norm(t) { return t.replace(/\s/g, "").toLowerCase(); }
+
+  function validate(t) {
+    var s = t.replace(/\s/g, "");
+    var n = s.length;
+    if (n < C.MIN_CHARS) {
+      return { ok: false, msg: (C.MIN_CHARS - n) + "자 더 써 주세요. (공백 제외 " + n + "/" + C.MIN_CHARS + "자)" };
+    }
+    if (/(.)\1{4,}/.test(s)) return { ok: false, msg: "같은 글자를 반복하지 말고 생각을 문장으로 써 주세요." };
+    var jamo = (s.match(/[ㄱ-ㅎㅏ-ㅣ]/g) || []).length;
+    if (jamo > n * 0.3) return { ok: false, msg: "자음·모음만 쓰지 말고 완성된 글자로 써 주세요." };
+    if (new Set(s.split("")).size < 8) return { ok: false, msg: "조금 더 다양한 낱말로 생각을 설명해 주세요." };
+    return { ok: true, msg: "좋아요! 공백 제외 " + n + "자 (Ctrl+Enter로도 보낼 수 있어요)" };
+  }
+
+  function hitConcepts(stage, text) {
+    var n = norm(text);
+    return stage.concepts.filter(function (c) {
+      return c.words.some(function (w) { return n.indexOf(norm(w)) >= 0; });
+    }).map(function (c) { return c.label; });
+  }
+
+  function newRecord(student, attempt) {
+    return {
+      id: Store.idOf(student),
+      student: student,
+      attempt: attempt || 1,
+      startedAt: now(),
+      updatedAt: now(),
+      completed: false,
+      pending: { stage: 0, type: "main", text: STAGES[0].main },
+      stageHits: [],
+      probeCount: 0,
+      log: [
+        { role: "tutor", stage: 0, type: "intro",
+          text: "안녕, " + student.name + "! 나는 질문으로 함께 생각하는 소크라테스 선생님이야. 정답을 바로 알려 주기보다는 계속 질문을 할 거야. 정답이 아니어도 괜찮으니 네 생각을 공백 제외 " + C.MIN_CHARS + "자 이상의 문장으로 써 줘." },
+        { role: "tutor", stage: 0, type: "main", text: STAGES[0].main, fig: true }
+      ]
+    };
+  }
+
+  function setPending(stage, type, text, pre, fig) {
+    rec.pending = { stage: stage, type: type, text: text };
+    rec.log.push({ role: "tutor", stage: stage, type: type, text: text, pre: pre || "", fig: !!fig });
+  }
+
+  /* ---------- 렌더링 ---------- */
+  function renderChat() {
+    var html = "", lastStage = -1;
+    rec.log.forEach(function (m) {
+      if (m.type !== "intro" && m.stage !== lastStage) {
+        html += '<div class="stage-divider">' + (m.stage + 1) + "단계 · " + esc(STAGES[m.stage].title) + "</div>";
+        lastStage = m.stage;
+      }
+      if (m.role === "tutor") {
+        var label = { main: "핵심 질문", probe: "다시 생각해 보기", deepen: "심화 질문" }[m.type];
+        html += '<div class="msg tutor"><div class="avatar" aria-hidden="true">소</div><div class="bubble">' +
+          (m.pre ? '<p class="pre">' + esc(m.pre) + "</p>" : "") +
+          (label ? '<span class="qtag ' + m.type + '">' + label + "</span>" : "") +
+          "<p>" + esc(m.text) + "</p>" +
+          (m.fig && STAGES[m.stage].figure ? '<div class="figure">' + STAGES[m.stage].figure + "</div>" : "") +
+          "</div></div>";
+      } else if (m.role === "student") {
+        html += '<div class="msg me"><div class="bubble">' + esc(m.text).replace(/\n/g, "<br>") +
+          '<div class="meta">' + m.chars + "자</div></div></div>";
+      } else if (m.role === "summary") {
+        html += '<div class="summary-card"><strong>정리</strong><p>' + esc(m.text) + "</p></div>";
+      }
+    });
+    $("#chat").innerHTML = html;
+
+    if (rec.pending) {
+      var st = rec.pending.stage;
+      $("#stageLabel").textContent = (st + 1) + "단계 · " + STAGES[st].title;
+      $("#stageCount").textContent = (st + 1) + " / " + STAGES.length;
+      $("#progressBar").style.width = (st / STAGES.length * 100) + "%";
+      $("#currentQ").textContent = rec.pending.text;
+    }
+    var last = $("#chat").lastElementChild;
+    if (last) last.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function updateCounter() {
+    var v = validate($("#answer").value);
+    var el = $("#counter");
+    el.textContent = v.msg;
+    el.className = "counter " + (v.ok ? "ok" : "warn");
+    $("#sendBtn").disabled = !v.ok;
+    if (rec) localStorage.setItem("draft_" + rec.id, $("#answer").value);
+  }
+
+  function renderDone() {
+    $("#chatView").hidden = true;
+    $("#doneView").hidden = false;
+    var ans = rec.log.filter(function (m) { return m.role === "student"; });
+    var total = ans.reduce(function (a, m) { return a + m.chars; }, 0);
+    var probes = ans.filter(function (m) { return m.type === "probe"; }).length;
+    $("#doneStats").innerHTML =
+      '<div class="stat"><b>' + ans.length + "</b><span>답한 질문 수</span></div>" +
+      '<div class="stat"><b>' + total + "</b><span>쓴 글자 수(공백 제외)</span></div>" +
+      '<div class="stat"><b>' + (ans.length ? Math.round(total / ans.length) : 0) + "</b><span>답변당 평균 글자</span></div>" +
+      '<div class="stat"><b>' + probes + "</b><span>다시 생각한 횟수</span></div>";
+    $("#doneSummary").innerHTML = STAGES.map(function (s, i) {
+      return "<li><b>" + (i + 1) + ". " + esc(s.title) + "</b><br>" + esc(s.summary) + "</li>";
+    }).join("");
+  }
+
+  function start() {
+    $("#loginView").hidden = true;
+    $("#who").innerHTML = esc(rec.student.cls) + "반 " + esc(rec.student.num) + "번 " + esc(rec.student.name) +
+      ' <button class="btn ghost sm" id="logoutBtn" type="button">나가기</button>';
+    $("#logoutBtn").addEventListener("click", function () {
+      sessionStorage.removeItem("student_id");
+      location.reload();
+    });
+    if (rec.completed) { renderDone(); return; }
+    $("#doneView").hidden = true;
+    $("#chatView").hidden = false;
+    $("#answer").value = localStorage.getItem("draft_" + rec.id) || "";
+    renderChat();
+    updateCounter();
+    $("#answer").focus();
+  }
+
+  /* ---------- 답변 제출 ---------- */
+  function submit(e) {
+    e.preventDefault();
+    var text = $("#answer").value.trim();
+    var v = validate(text);
+    if (!v.ok) { updateCounter(); return; }
+
+    var p = rec.pending;
+    var st = STAGES[p.stage];
+    var hits = hitConcepts(st, text);
+    rec.log.push({ role: "student", stage: p.stage, type: p.type, q: p.text, text: text, chars: countChars(text), hits: hits, at: now() });
+
+    if (p.type !== "deepen") {
+      hits.forEach(function (h) { if (rec.stageHits.indexOf(h) < 0) rec.stageHits.push(h); });
+      var missing = st.concepts.filter(function (c) { return rec.stageHits.indexOf(c.label) < 0; })[0];
+      var praise = hits.length ? "'" + hits.join("', '") + "'에 대한 생각이 잘 드러났어. " : (p.type === "main" ? "솔직하게 생각을 써 줘서 고마워. " : "");
+      if (missing && rec.probeCount < C.MAX_PROBES) {
+        rec.probeCount++;
+        setPending(p.stage, "probe", missing.probe, praise + pick(PROBE_OPENERS));
+      } else {
+        setPending(p.stage, "deepen", st.deepen, praise + pick(DEEPEN_OPENERS));
+      }
+    } else {
+      rec.log.push({ role: "summary", stage: p.stage, text: st.summary });
+      var next = p.stage + 1;
+      if (next >= STAGES.length) {
+        rec.completed = true;
+        rec.completedAt = now();
+        rec.pending = null;
+      } else {
+        rec.stageHits = [];
+        rec.probeCount = 0;
+        setPending(next, "main", STAGES[next].main, "좋아, 다음 도형으로 넘어가 보자!", true);
+      }
+    }
+
+    $("#answer").value = "";
+    localStorage.removeItem("draft_" + rec.id);
+    Store.save(rec).then(function (r) {
+      if (r && r.ok === false && !r.skipped) toast("서버 저장에 실패했어요. 이 기기에는 저장되었어요.");
+    });
+    if (rec.completed) { renderDone(); window.scrollTo(0, 0); return; }
+    renderChat();
+    updateCounter();
+    $("#answer").focus();
+  }
+
+  function toast(msg) {
+    var t = $("#toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.hidden = true; }, 2500);
+  }
+
+  function download(name, text) {
+    var blob = new Blob([text], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  /* ---------- 이벤트 연결 ---------- */
+  document.title = "학생 | " + C.APP_TITLE;
+  $("#minChars").textContent = C.MIN_CHARS;
+  $("#answer").placeholder = "생각을 문장으로 써 보세요 (공백 제외 " + C.MIN_CHARS + "자 이상)";
+
+  $("#loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var student = {
+      cls: $("#cls").value.trim(),
+      num: String(parseInt($("#num").value, 10)),
+      name: $("#name").value.trim()
+    };
+    if (!student.cls || student.num === "NaN" || !student.name) return;
+    var id = Store.idOf(student);
+    var ex = Store.get(id);
+    if (ex && ex.completed) {
+      if (confirm("이미 끝까지 완료한 기록이 있어요.\n[확인] 처음부터 다시 하기\n[취소] 완료 화면 보기")) {
+        var archived = JSON.parse(JSON.stringify(ex));
+        archived.id = ex.id + "__시도" + (ex.attempt || 1);
+        archived.archived = true;
+        Store.save(archived);
+        rec = newRecord(student, (ex.attempt || 1) + 1);
+      } else {
+        rec = ex;
+      }
+    } else if (ex) {
+      rec = ex;
+      toast("지난번에 하던 곳부터 이어서 해요.");
+    } else {
+      rec = newRecord(student, 1);
+    }
+    sessionStorage.setItem("student_id", id);
+    Store.save(rec);
+    start();
+  });
+
+  $("#answerForm").addEventListener("submit", submit);
+  $("#answer").addEventListener("input", updateCounter);
+  $("#answer").addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") submit(e);
+  });
+  if (C.BLOCK_PASTE) {
+    ["paste", "drop"].forEach(function (ev) {
+      $("#answer").addEventListener(ev, function (e) {
+        e.preventDefault();
+        toast("붙여넣기는 할 수 없어요. 직접 생각을 써 주세요.");
+      });
+    });
+  }
+  $("#downloadBtn").addEventListener("click", function () {
+    download(rec.id + "_넓이대화.json", JSON.stringify(rec, null, 2));
+  });
+  $("#restartBtn").addEventListener("click", function () {
+    sessionStorage.removeItem("student_id");
+    location.reload();
+  });
+
+  var saved = sessionStorage.getItem("student_id");
+  if (saved && Store.get(saved)) { rec = Store.get(saved); start(); }
+})();
+
+    },
+    teacher: function () {
+/* 교사 화면 */
+(function () {
+  "use strict";
+  var C = window.APP_CONFIG;
+  var STAGES = window.STAGES;
+  var $ = function (s) { return document.querySelector(s); };
+  var records = [];
+  var autoTimer = null;
+  var TYPE = { main: "핵심 질문", probe: "반문", deepen: "심화 질문" };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmt(iso) {
+    if (!iso) return "-";
+    var d = new Date(iso);
+    function p(n) { return String(n).padStart(2, "0"); }
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+
+  function sha256(text) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+    });
+  }
+
+  /* ---------- 로그인 ---------- */
+  var fails = 0, lockUntil = 0;
+  function login(e) {
+    e.preventDefault();
+    var msg = $("#loginMsg");
+    if (Date.now() < lockUntil) {
+      msg.textContent = "잠시 후 다시 시도하세요. (" + Math.ceil((lockUntil - Date.now()) / 1000) + "초)";
+      return;
+    }
+    if (!window.crypto || !crypto.subtle) {
+      msg.textContent = "이 환경에서는 암호 확인 기능을 쓸 수 없습니다. https 주소(GitHub Pages)나 localhost에서 열어 주세요.";
+      return;
+    }
+    var pw = $("#pw").value;
+    sha256(pw).then(function (h) {
+      if (h === C.TEACHER_PASSWORD_HASH) {
+        sessionStorage.setItem("teacher_auth", h);
+        sessionStorage.setItem("teacher_key", pw);
+        fails = 0;
+        showDash();
+      } else {
+        fails++;
+        if (fails >= 5) { lockUntil = Date.now() + 30000; fails = 0; msg.textContent = "5회 틀렸습니다. 30초 후 다시 시도하세요."; }
+        else msg.textContent = "비밀번호가 올바르지 않습니다. (" + fails + "/5)";
+        $("#pw").select();
+      }
+    });
+  }
+
+  function showDash() {
+    $("#loginView").hidden = true;
+    $("#dashView").hidden = false;
+    $("#logoutBtn").hidden = false;
+    $("#remoteState").textContent = Store.remoteEnabled() ? "구글 시트 연동: 켜짐" : "구글 시트 연동: 꺼짐 (이 기기 기록만 표시)";
+    $("#autoWrap").hidden = !Store.remoteEnabled();
+    renderBank();
+    loadData();
+  }
+
+  /* ---------- 데이터 ---------- */
+  function mergeLists(a, b) {
+    var map = {};
+    a.concat(b).forEach(function (r) {
+      if (!r || !r.id || !r.student) return;
+      if (!map[r.id] || (r.updatedAt || "") > (map[r.id].updatedAt || "")) map[r.id] = r;
+    });
+    return Object.keys(map).map(function (k) { return map[k]; });
+  }
+
+  function loadData() {
+    var local = Store.list();
+    var note = "이 기기 기록 " + local.length + "건";
+    if (!Store.remoteEnabled()) {
+      records = local;
+      $("#sourceNote").textContent = note;
+      render();
+      return Promise.resolve();
+    }
+    $("#sourceNote").textContent = note + " · 구글 시트 불러오는 중...";
+    return Store.fetchRemote(sessionStorage.getItem("teacher_key") || "").then(function (remote) {
+      records = mergeLists(local, remote);
+      $("#sourceNote").textContent = note + " · 구글 시트 " + remote.length + "건 병합 (" + fmt(new Date().toISOString()) + ")";
+      render();
+    }).catch(function (err) {
+      records = local;
+      $("#sourceNote").textContent = note + " · 구글 시트 불러오기 실패: " + err.message;
+      render();
+    });
+  }
+
+  function metrics(r) {
+    var ans = (r.log || []).filter(function (m) { return m.role === "student"; });
+    var total = ans.reduce(function (a, m) { return a + (m.chars || 0); }, 0);
+    return {
+      answers: ans.length,
+      total: total,
+      avg: ans.length ? Math.round(total / ans.length) : 0,
+      probes: ans.filter(function (m) { return m.type === "probe"; }).length,
+      stage: r.completed ? STAGES.length : (r.pending ? r.pending.stage : 0)
+    };
+  }
+
+  /* ---------- 렌더링 ---------- */
+  function render() {
+    renderStats();
+    renderClassFilter();
+    renderTable();
+    renderStages();
+  }
+
+  function renderStats() {
+    var current = records.filter(function (r) { return !r.archived; });
+    var done = current.filter(function (r) { return r.completed; }).length;
+    var allAns = 0, allChars = 0, allProbes = 0;
+    current.forEach(function (r) {
+      var m = metrics(r);
+      allAns += m.answers; allChars += m.total; allProbes += m.probes;
+    });
+    $("#stats").innerHTML =
+      '<div class="stat"><span>참여 학생</span><b>' + current.length + "</b></div>" +
+      '<div class="stat"><span>완료</span><b>' + done + ' <small>(' + pct(done, current.length) + "%)</small></b></div>" +
+      '<div class="stat"><span>전체 답변 수</span><b>' + allAns + "</b></div>" +
+      '<div class="stat"><span>답변당 평균 글자</span><b>' + (allAns ? Math.round(allChars / allAns) : 0) + "</b></div>" +
+      '<div class="stat"><span>반문 발생 수</span><b>' + allProbes + "</b></div>";
+  }
+
+  function renderClassFilter() {
+    var sel = $("#clsFilter");
+    var cur = sel.value;
+    var set = {};
+    records.forEach(function (r) { set[r.student.cls] = true; });
+    var list = Object.keys(set).sort(function (a, b) { return a.localeCompare(b, "ko", { numeric: true }); });
+    sel.innerHTML = '<option value="">전체 반</option>' + list.map(function (c) {
+      return '<option value="' + esc(c) + '">' + esc(c) + "반</option>";
+    }).join("");
+    sel.value = cur;
+  }
+
+  function renderTable() {
+    var q = $("#search").value.trim();
+    var cls = $("#clsFilter").value;
+    var st = $("#statusFilter").value;
+    var showArchived = $("#showArchived").checked;
+    var rows = records.filter(function (r) {
+      if (!showArchived && r.archived) return false;
+      if (cls && r.student.cls !== cls) return false;
+      if (q && r.student.name.indexOf(q) < 0) return false;
+      if (st === "done" && !r.completed) return false;
+      if (st === "doing" && r.completed) return false;
+      return true;
+    });
+    rows.sort(function (a, b) {
+      return a.student.cls.localeCompare(b.student.cls, "ko", { numeric: true }) ||
+        (parseInt(a.student.num, 10) - parseInt(b.student.num, 10)) ||
+        (a.attempt || 1) - (b.attempt || 1);
+    });
+    if (!rows.length) {
+      $("#tbody").innerHTML = '<tr><td colspan="10" class="empty">표시할 기록이 없습니다.</td></tr>';
+      return;
+    }
+    $("#tbody").innerHTML = rows.map(function (r) {
+      var m = metrics(r);
+      return '<tr data-id="' + esc(r.id) + '">' +
+        "<td>" + esc(r.student.cls) + "</td>" +
+        '<td class="num">' + esc(r.student.num) + "</td>" +
+        "<td>" + esc(r.student.name) + (r.archived ? ' <span class="badge gray">이전 시도</span>' : "") + "</td>" +
+        '<td><div class="mini-bar"><span style="width:' + (m.stage / STAGES.length * 100) + '%"></span></div><small>' + m.stage + "/" + STAGES.length + "</small></td>" +
+        "<td>" + (r.completed ? '<span class="badge green">완료</span>' : '<span class="badge amber">진행 중</span>') + "</td>" +
+        '<td class="num">' + m.answers + "</td>" +
+        '<td class="num">' + m.total + "</td>" +
+        '<td class="num">' + m.avg + "</td>" +
+        '<td class="num">' + m.probes + "</td>" +
+        "<td>" + fmt(r.updatedAt) + "</td></tr>";
+    }).join("");
+  }
+
+  function renderStages() {
+    var current = records.filter(function (r) { return !r.archived; });
+    $("#stageStats").innerHTML = STAGES.map(function (s, i) {
+      var reached = current.filter(function (r) {
+        return (r.log || []).some(function (m) { return m.role === "student" && m.stage === i; });
+      });
+      var probed = reached.filter(function (r) {
+        return r.log.some(function (m) { return m.role === "student" && m.stage === i && m.type === "probe"; });
+      }).length;
+      var concepts = s.concepts.map(function (c) {
+        var hit = reached.filter(function (r) {
+          return r.log.some(function (m) { return m.role === "student" && m.stage === i && (m.hits || []).indexOf(c.label) >= 0; });
+        }).length;
+        return "<li>" + esc(c.label) + " <b>" + pct(hit, reached.length) + "%</b></li>";
+      }).join("");
+      var p = pct(probed, reached.length);
+      return '<div class="stage-row">' +
+        '<div class="stage-name">' + (i + 1) + ". " + esc(s.title) + '<small>응답 학생 ' + reached.length + "명</small></div>" +
+        '<div class="stage-bar"><div class="bar-wrap"><div class="bar ' + (p >= 60 ? "hot" : "") + '" style="width:' + p + '%"></div></div><span>반문 필요 ' + p + "%</span></div>" +
+        '<ul class="concepts">' + concepts + "</ul></div>";
+    }).join("");
+  }
+
+  function renderBank() {
+    $("#bank").innerHTML = STAGES.map(function (s, i) {
+      return '<details class="bank-item"' + (i === 0 ? " open" : "") + "><summary>" + (i + 1) + ". " + esc(s.title) + "</summary>" +
+        '<div class="bank-body"><div class="figure small">' + s.figure + "</div>" +
+        "<p><b>핵심 질문</b> " + esc(s.main) + "</p>" +
+        "<ul>" + s.concepts.map(function (c) {
+          return "<li><b>" + esc(c.label) + "</b> — 인식 낱말: " + c.words.map(esc).join(", ") + "<br><span class=\"muted\">반문: " + esc(c.probe) + "</span></li>";
+        }).join("") + "</ul>" +
+        "<p><b>심화 질문</b> " + esc(s.deepen) + "</p>" +
+        "<p><b>정리</b> " + esc(s.summary) + "</p></div></details>";
+    }).join("");
+  }
+
+  function openDetail(id) {
+    var r = records.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    var m = metrics(r);
+    var html = "<h2>" + esc(r.student.cls) + "반 " + esc(r.student.num) + "번 " + esc(r.student.name) + (r.archived ? " (이전 시도)" : "") + "</h2>" +
+      '<p class="muted">시작 ' + fmt(r.startedAt) + " · 최근 " + fmt(r.updatedAt) + " · 답변 " + m.answers + "개 · 총 " + m.total + "자 · 반문 " + m.probes + "회</p>";
+    STAGES.forEach(function (s, i) {
+      var items = (r.log || []).filter(function (x) { return x.role === "student" && x.stage === i; });
+      if (!items.length) return;
+      html += '<section class="detail-stage"><h3>' + (i + 1) + "단계 · " + esc(s.title) + "</h3>" + items.map(function (x) {
+        return '<div class="qa"><div class="q"><span class="badge ' + x.type + '">' + (TYPE[x.type] || x.type) + "</span> " + esc(x.q) + "</div>" +
+          '<div class="a">' + esc(x.text).replace(/\n/g, "<br>") + "</div>" +
+          '<div class="meta">' + x.chars + "자 · " + fmt(x.at) + " " + (x.hits || []).map(function (h) {
+            return '<span class="badge blue">' + esc(h) + "</span>";
+          }).join(" ") + "</div></div>";
+      }).join("") + "</section>";
+    });
+    $("#detailBody").innerHTML = html;
+    $("#detail").hidden = false;
+    document.body.classList.add("modal-open");
+  }
+
+  /* ---------- 내보내기 / 가져오기 ---------- */
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function exportCSV() {
+    var rows = [["반", "번호", "이름", "시도", "상태", "단계", "단계명", "질문유형", "질문", "답변", "글자수(공백제외)", "드러난 핵심개념", "작성시각"]];
+    records.forEach(function (r) {
+      (r.log || []).filter(function (m) { return m.role === "student"; }).forEach(function (m) {
+        rows.push([r.student.cls, r.student.num, r.student.name, r.attempt || 1, r.completed ? "완료" : "진행 중",
+          m.stage + 1, (STAGES[m.stage] || {}).title || "", TYPE[m.type] || m.type, m.q, m.text, m.chars,
+          (m.hits || []).join(", "), m.at ? new Date(m.at).toLocaleString("ko-KR") : ""]);
+      });
+    });
+    var csv = "\ufeff" + rows.map(function (row) {
+      return row.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(",");
+    }).join("\r\n");
+    download("넓이대화_답변_" + today() + ".csv", csv, "text/csv;charset=utf-8");
+  }
+
+  function importFiles(files) {
+    var list = Array.prototype.slice.call(files);
+    var all = [];
+    var reads = list.map(function (f) {
+      return f.text().then(function (t) {
+        var data = JSON.parse(t);
+        if (Array.isArray(data)) all = all.concat(data);
+        else if (data && data.id && data.student) all.push(data);
+        else if (data && typeof data === "object") all = all.concat(Object.keys(data).map(function (k) { return data[k]; }));
+      }).catch(function () { alert(f.name + " 파일을 읽지 못했습니다."); });
+    });
+    Promise.all(reads).then(function () {
+      var n = Store.merge(all);
+      alert(n + "건의 기록을 가져왔습니다.");
+      loadData();
+    });
+  }
+
+  /* ---------- 이벤트 연결 ---------- */
+  document.title = "교사 | " + C.APP_TITLE;
+  $("#loginForm").addEventListener("submit", login);
+  $("#logoutBtn").addEventListener("click", function () {
+    sessionStorage.removeItem("teacher_auth");
+    sessionStorage.removeItem("teacher_key");
+    location.reload();
+  });
+  $("#refreshBtn").addEventListener("click", loadData);
+  $("#csvBtn").addEventListener("click", exportCSV);
+  $("#backupBtn").addEventListener("click", function () {
+    download("넓이대화_백업_" + today() + ".json", JSON.stringify(records, null, 2), "application/json");
+  });
+  $("#importInput").addEventListener("change", function (e) {
+    if (e.target.files.length) importFiles(e.target.files);
+    e.target.value = "";
+  });
+  $("#clearBtn").addEventListener("click", function () {
+    if (!confirm("이 기기(브라우저)에 저장된 모든 학생 기록을 삭제할까요?\n구글 시트의 기록은 삭제되지 않습니다.")) return;
+    if (!confirm("정말 삭제할까요? 되돌릴 수 없습니다. 먼저 백업을 권장합니다.")) return;
+    Store.clear();
+    loadData();
+  });
+  ["#search", "#clsFilter", "#statusFilter", "#showArchived"].forEach(function (s) {
+    $(s).addEventListener("input", renderTable);
+    $(s).addEventListener("change", renderTable);
+  });
+  $("#tbody").addEventListener("click", function (e) {
+    var tr = e.target.closest("tr[data-id]");
+    if (tr) openDetail(tr.getAttribute("data-id"));
+  });
+  function closeDetail() { $("#detail").hidden = true; document.body.classList.remove("modal-open"); }
+  $("#closeDetail").addEventListener("click", closeDetail);
+  $("#detail").addEventListener("click", function (e) { if (e.target.id === "detail") closeDetail(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDetail(); });
+  $("#printDetail").addEventListener("click", function () { window.print(); });
+  $("#autoRefresh").addEventListener("change", function (e) {
+    clearInterval(autoTimer);
+    if (e.target.checked) autoTimer = setInterval(loadData, 30000);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (btn) {
+    btn.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) { b.classList.remove("active"); });
+      Array.prototype.forEach.call(document.querySelectorAll(".tab-panel"), function (p) { p.hidden = true; });
+      btn.classList.add("active");
+      $("#" + btn.getAttribute("data-tab")).hidden = false;
+    });
+  });
+
+  if (sessionStorage.getItem("teacher_auth") === C.TEACHER_PASSWORD_HASH) showDash();
+})();
+
+    }
+  };
+
+  function route() {
+    var h = (location.hash || "").replace("#", "");
+    return (h === "student" || h === "teacher") ? h : "index";
+  }
+
+  var name = route();
+  var t = document.getElementById("page-" + name);
+  document.body.className = t.getAttribute("data-body-class") || "";
+  document.body.appendChild(t.content.cloneNode(true));
+  document.title = (name === "student" ? "학생 | " : name === "teacher" ? "교사 | " : "") + window.APP_CONFIG.APP_TITLE;
+  if (PAGES[name]) PAGES[name]();
+
+  // 화면 이동(#student, #teacher, #home) 시 새로 그리기
+  window.addEventListener("hashchange", function () {
+    location.reload();
+  });
+})();
+</script>
+
+<!-- =====================================================================
+  [부록] 구글 시트 연동용 Google Apps Script 코드 (선택 사항)
+  - 이 부분은 웹페이지에서 실행되지 않습니다.
+  - 구글 시트 > 확장 프로그램 > Apps Script 에 아래 내용을 복사해 붙여넣고
+    웹앱으로 배포한 뒤, 받은 URL을 [1. 설정]의 GAS_URL 에 넣으세요.
+====================================================================== -->
+<script type="text/plain" id="apps-script-code">
+/**
+ * 소크라테스 문답 웹앱 — Google Apps Script 백엔드 (선택 사항)
+ * 1) 구글 시트를 새로 만들고 [확장 프로그램] > [Apps Script]를 엽니다.
+ * 2) 이 코드를 붙여넣고 아래 TEACHER_KEY를 '교사 비밀번호'와 똑같이 바꿉니다.
+ * 3) [배포] > [새 배포] > 유형: 웹 앱 / 실행: 나 / 액세스: 모든 사용자 → 배포
+ * 4) 나온 웹 앱 URL(…/exec)을 js/config.js 의 GAS_URL 에 붙여넣습니다.
+ */
+var TEACHER_KEY = "math6area";   // ← 교사 비밀번호와 똑같이 바꾸세요
+var SHEET_NAME = "records";
+var ANSWER_SHEET = "answers";
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var data = JSON.parse(e.postData.contents);
+    if (data.action !== "save" || !data.record || !data.record.id) return json({ ok: false, error: "잘못된 요청" });
+    var rec = data.record;
+    var sh = getSheet(SHEET_NAME, ["id", "반", "번호", "이름", "시도", "완료", "수정시각", "data"]);
+    var row = [rec.id, rec.student.cls, rec.student.num, rec.student.name, rec.attempt || 1, rec.completed ? "완료" : "진행 중", rec.updatedAt, JSON.stringify(rec)];
+    var last = sh.getLastRow();
+    var ids = last > 1 ? sh.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return r[0]; }) : [];
+    var idx = ids.indexOf(rec.id);
+    if (idx >= 0) sh.getRange(idx + 2, 1, 1, row.length).setValues([row]);
+    else sh.appendRow(row);
+    writeAnswers(rec);
+    return json({ ok: true });
+  } catch (err) {
+    return json({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** 사람이 읽기 쉬운 답변 시트 (학생 1명의 답변을 통째로 다시 씀) */
+function writeAnswers(rec) {
+  var sh = getSheet(ANSWER_SHEET, ["id", "반", "번호", "이름", "단계", "질문유형", "질문", "답변", "글자수", "핵심개념", "작성시각"]);
+  var last = sh.getLastRow();
+  if (last > 1) {
+    var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+    for (var i = ids.length - 1; i >= 0; i--) {
+      if (ids[i][0] === rec.id) sh.deleteRow(i + 2);
+    }
+  }
+  var TYPE = { main: "핵심 질문", probe: "반문", deepen: "심화 질문" };
+  var rows = (rec.log || []).filter(function (m) { return m.role === "student"; }).map(function (m) {
+    return [rec.id, rec.student.cls, rec.student.num, rec.student.name, m.stage + 1, TYPE[m.type] || m.type, m.q, m.text, m.chars, (m.hits || []).join(", "), m.at];
+  });
+  if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+}
+
+function doGet(e) {
+  var p = e.parameter || {};
+  if (p.action === "list") {
+    if (p.key !== TEACHER_KEY) return json({ ok: false, error: "교사 비밀번호가 서버 설정과 다릅니다." });
+    var sh = getSheet(SHEET_NAME, ["id", "반", "번호", "이름", "시도", "완료", "수정시각", "data"]);
+    var values = sh.getDataRange().getValues().slice(1);
+    var records = values.map(function (r) {
+      try { return JSON.parse(r[7]); } catch (err) { return null; }
+    }).filter(function (r) { return r; });
+    return json({ ok: true, records: records });
+  }
+  return json({ ok: true, message: "소크라테스 문답 서버가 동작 중입니다." });
+}
+
+function getSheet(name, header) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(header);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+</script>
+</body>
+</html>
